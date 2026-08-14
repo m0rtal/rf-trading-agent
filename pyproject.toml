@@ -1,0 +1,57 @@
+[tool.poetry]
+name = "rf-trading-agent"
+version = "0.1.0"
+description = "AI trading agent for Russian market (MOEX / Tinkoff). Modular replacement for Vibe-Trading under RF regulations."
+authors = ["m0rtal <m0rtal@example.com>"]
+license = "Apache-2.0"
+readme = "README.md"
+python = "^3.11"
+# src-layout: package code lives under src/, declared explicitly so that
+# `pip install -e .` works (poetry-core otherwise looks for a top-level
+# `rf_trading_agent/` directory which does not exist).
+packages = [{ include = "src" }]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+pydantic = "^2.0"
+# Phase 1.3: Tinkoff broker connector. Beta-only on PyPI as of 2026-08.
+# Install with: pip install tinkoff-investments==0.2.0b5
+tinkoff-investments = {version = "0.2.0b5", optional = true}
+
+[tool.poetry.extras]
+tinkoff = ["tinkoff-investments"]
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^7.0"
+pytest-cov = "^4.0"
+black = "^24.0"
+flake8 = "^7.0"
+mypy = "^1.10"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra --strict-markers --strict-config"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
+[tool.coverage.run]
+source = ["src"]
+omit = [
+    "*/tests/*",
+    "*/__init__.py",
+]
+
+[tool.coverage.report]
+# Phase 1.3 task spec: broker package >= 90%; risk package also >= 90%.
+# The default --cov-fail-under is set in CLI invocations; CI is expected
+# to pass: --cov=src/broker --cov-fail-under=90 --cov=src/risk
+exclude_lines = [
+    "pragma: no cover",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+]
